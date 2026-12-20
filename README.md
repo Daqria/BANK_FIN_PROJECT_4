@@ -1,40 +1,45 @@
-Бизнес-задача: определить характеристики, по которым можно выявить клиентов, более склонных к открытию депозита в банке, и за счёт этого повысить результативность маркетинговой кампании.
+# Bank Deposit Prediction
 
-Техническая задача для вас как для специалиста в Data Science: построить модель машинного обучения, которая на основе предложенных характеристик клиента будет предсказывать, воспользуется он предложением об открытии депозита или нет.
+🇬🇧 English | [🇷🇺 Русский](README.ru.md)
 
-Ваши основные цели:
+Which bank clients are more likely to open a term deposit? The goal is to find the profile of such clients and build a classification model so that the marketing campaign targets the right people.
 
-Исследуйте данные, а не просто вычисляйте метрики и создавайте визуализации.
-Попробуйте выявить характерные черты для потенциальных клиентов, чтобы чётко очертить ЦА и увеличить прибыль банка.
-Проявляйте фантазию и используйте разные инструменты для повышения качества прогноза.
+**Stack:** Python · pandas · scikit-learn · seaborn · matplotlib
 
+> **Status:** data cleaning, EDA and preprocessing are done; modelling (logistic regression, trees, ensembles, Optuna) is in progress.
 
-Организационная информация
+## Data
 
-Проект будет состоять из пяти частей:
+`bank_fin.csv` — 11 162 clients of a bank marketing campaign, 17 features:
+- client: age, job, marital status, education, balance, credit and mortgage;
+- last contact: type, day, month, duration, number of contacts;
+- previous campaign: days since contact, number of contacts, outcome;
+- target: `deposit` (yes / no).
 
-1
-Первичная обработка данных
+## Solution
 
-В рамках этой части вам предстоит обработать пропуски и выбросы в данных. Это необходимо для дальнейшей работы с ними.
+1. **Cleaning**
+   - `balance` parsed from strings like `2 343,00 $` to float, 25 gaps filled with the median;
+   - `unknown` in `job` and `education` replaced with the mode;
+   - outliers in `balance` removed with the IQR rule → 10 105 clients left.
+2. **EDA**
+   - classes are nearly balanced: 4 681 clients (46%) opened a deposit;
+   - deposit rate was compared by age group, marital status, education, job, month and outcome of the previous campaign.
+3. **Preprocessing**
+   - LabelEncoder for education and age groups, binary encoding for yes/no features;
+   - one-hot encoding for job, marital status, contact, month and previous outcome;
+   - correlation analysis, stratified 67/33 split;
+   - SelectKBest (ANOVA F-test) — 15 features.
 
-2
-Разведывательный анализ данных (EDA)
+## Next steps
 
-Вам необходимо будет исследовать данные, нащупать первые закономерности и выдвинуть гипотезы.
+- [ ] Logistic regression and decision trees, depth tuning, GridSearch
+- [ ] Random forest, gradient boosting, stacking
+- [ ] Feature importance and Optuna tuning
 
-3
-Отбор и преобразование признаков
+## Run
 
-На этом этапе вы перекодируете и преобразуете данные таким образом, чтобы их можно было использовать при решении задачи классификации. Если на первом этапе вы лишь избавите данные от ненужных артефактов, то на этом шаге совершите действия, более важные для подготовки данных к задаче классификации, уже понимая их структуру.
-
-4
-Решение задачи классификации: логистическая регрессия и решающие деревья
-
-На данном этапе вы построите свою первую прогностическую модель и оцените её качество. Вы научитесь подбирать оптимальные параметры модели для того, чтобы получить наилучший результат для конкретного алгоритма.
-
-5
-Решение задачи классификации: ансамбли моделей и построение прогноза
-
-На заключительном этапе вы сможете доработать своё предсказание с использованием более сложных алгоритмов и оценить, с помощью какой модели возможно сделать более качественные прогнозы.
-
+```bash
+pip install pandas numpy scikit-learn matplotlib seaborn
+jupyter notebook bank_deposit.ipynb
+```
